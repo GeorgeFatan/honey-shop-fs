@@ -217,6 +217,31 @@ body {
   box-shadow: 0 0 10px rgba(249, 217, 122, 0.6);
 }
 
+.filter-buttons{
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.filter-btn{
+  background: rgba(249, 217, 122, 0.15);
+  color: #fff;
+  border: 1px solid rgba(249, 217, 122, 0.5);
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease; 
+}
+
+.filter-btn:hover,
+.filter-btn.active{
+  background: #f9d97a;
+  color: #333;
+  box-shadow: 0 0 10px rgba(249, 217, 122, 0.6);
+}
+
 
 /* RESPONSIVE DESIGN FOR MOBILE */
 @media (max-width: 768px) {
