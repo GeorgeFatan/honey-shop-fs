@@ -1,7 +1,6 @@
 import "../HomePage.css";
-import "../ContactUs.css";
 import { PRODUCTS, type HoneyCategory } from "../components/Products";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // adaugam categoriile de miere pt filtrare
 const categories: { value: HoneyCategory; label: string }[] = [
@@ -10,6 +9,37 @@ const categories: { value: HoneyCategory; label: string }[] = [
   { value: "nuca", label: "Miere cu Nucă" },
   { value: "toate", label: "Toate tipurile de miere" },
 ];
+
+const CART_STORAGE_KEY = "bogdan_miere_cart_v1";
+
+const loadInitialCart = (): Record<number, number> => {
+  try {
+    const saved = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!saved) return {};
+
+    const parsed: unknown = JSON.parse(saved);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+
+    const sanitized: Record<number, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      const id = Number(key);
+      if (
+        Number.isInteger(id) &&
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        value > 0
+      ) {
+        sanitized[id] = Math.floor(value);
+      }
+    }
+
+    return sanitized;
+  } catch {
+    return {};
+  }
+};
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] =
@@ -23,8 +53,28 @@ export default function HomePage() {
         );
   // filtram produsele in functie de categoria selectata, daca este "toate" afisam toate produsele, altfel afisam doar produsele din categoria selectata
 
-  // state-ul cantitatii de miere selectate pentru fiecare produs
-  const [quantity, setQuantity] = useState<Record<number, number>>({});
+  // state-ul cantitatii de miere selectate pentru fiecare produs, initializat din localStorage
+  const [quantity, setQuantity] =
+    useState<Record<number, number>>(loadInitialCart);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (Object.keys(quantity).length === 0) {
+        window.localStorage.removeItem(CART_STORAGE_KEY);
+        return;
+      }
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(quantity));
+    } catch {
+      // Ignoram erorile de storage (ex. mod privat restrictiv)
+    }
+  }, [quantity]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   const updateQuantity = (productId: number, delta: number) => {
     setQuantity((prevQuantities) => {
@@ -57,6 +107,23 @@ export default function HomePage() {
     .map((product) => `${quantity[product.id]} x ${product.honeyTitle}`)
     .join(", ")}. Total borcane: ${totalBorcane}.`;
 
+  const handleCopyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(whatsAppMessage);
+      setCopied(true);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = whatsAppMessage;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopied(true);
+    }
+  };
+
   return (
     <div className="home-container">
       {/* HERO SECTION */}
@@ -82,6 +149,7 @@ export default function HomePage() {
           {categories.map((category) => (
             <button
               key={category.value}
+              type="button"
               className={`filter-btn ${selectedCategory === category.value ? "active" : ""}`}
               onClick={() => setSelectedCategory(category.value)}
             >
@@ -153,6 +221,13 @@ export default function HomePage() {
             {totalBorcane === 1 ? "borcan selectat" : "borcane selectate"}
           </span>
           <div className="floating-cart-actions">
+            <button
+              type="button"
+              className="copy-cart-button"
+              onClick={handleCopyMessage}
+            >
+              {copied ? "Copiat ✓" : "Copiază mesajul"}
+            </button>
             <button
               type="button"
               className="clear-cart-button"
