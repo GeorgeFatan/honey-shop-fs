@@ -207,7 +207,7 @@ export default function HomePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Comandă la telefon
+                  Comandă un borcan de miere pe WhatsApp
                 </a>
               </div>
             );
@@ -241,7 +241,7 @@ export default function HomePage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Trimite comanda pe WhatsApp
+              Trimite comanda de X borcane pe WhatsApp
             </a>
           </div>
         </div>

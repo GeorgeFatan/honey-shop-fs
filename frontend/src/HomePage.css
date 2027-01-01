@@ -331,6 +331,24 @@ body {
   color: #ff6b6b;
 }
 
+.copy-cart-button {
+  background: rgba(249, 217, 122, 0.14);
+  border: 1px solid rgba(249, 217, 122, 0.6);
+  color: #f9d97a;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.copy-cart-button:hover {
+  background: rgba(249, 217, 122, 0.28);
+  box-shadow: 0 0 8px rgba(249, 217, 122, 0.35);
+}
+
 /* RESPONSIVE DESIGN FOR MOBILE */
 @media (max-width: 768px) {
   /* HERO SECTION */
